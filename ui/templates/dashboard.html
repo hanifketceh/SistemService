@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServisKu | Manajemen Servis</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">S</span> ServisKu</a>
+    <nav aria-label="Navigasi utama">
+      <a href="#kendaraan">Kendaraan</a>
+      <a href="#riwayat">Riwayat Servis</a>
+      <a href="#tambah">Tambah Data</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">MANAJEMEN BENGKEL</p>
+        <h1>Semua data servis,<br><span>lebih mudah dikelola.</span></h1>
+        <p class="hero-copy">Kelola kendaraan dan catatan servis dalam satu tempat. Data tersimpan permanen di file CSV.</p>
+      </div>
+      <div class="hero-badge" aria-hidden="true">🔧</div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts" aria-live="polite">
+          {% for category, message in messages %}
+            <p class="alert {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="stats" aria-label="Ringkasan">
+      <article class="stat-card"><span class="stat-icon">🚘</span><div><p>Total kendaraan</p><strong>{{ jumlah_kendaraan }}</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">🧾</span><div><p>Riwayat servis</p><strong>{{ servis|length }}</strong></div></article>
+      <article class="stat-card"><span class="stat-icon">💰</span><div><p>Total biaya servis</p><strong>Rp{{ "{:,.0f}".format(total_biaya).replace(",", ".") }}</strong></div></article>
+    </section>
+
+    <section class="panel" id="kendaraan">
+      <div class="section-heading">
+        <div><p class="eyebrow">DATA MASTER</p><h2>Data Kendaraan</h2></div>
+        <a class="button button-primary" href="#form-kendaraan">+ Kendaraan</a>
+      </div>
+      <form class="toolbar" method="get" action="{{ url_for('dashboard') }}#kendaraan">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ kata_kunci }}" placeholder="Cari nama, ID, plat, merek..."></label>
+        <label class="sort-control">Urutkan
+          <select name="urutkan">
+            <option value="nama" {% if urutkan == 'nama' %}selected{% endif %}>Nama pemilik</option>
+            <option value="tahun" {% if urutkan == 'tahun' %}selected{% endif %}>Tahun terlama</option>
+            <option value="tahun_desc" {% if urutkan == 'tahun_desc' %}selected{% endif %}>Tahun terbaru</option>
+            <option value="merek" {% if urutkan == 'merek' %}selected{% endif %}>Merek</option>
+          </select>
+        </label>
+        <button class="button button-secondary" type="submit">Terapkan</button>
+        {% if kata_kunci %}<a class="clear-link" href="{{ url_for('dashboard') }}#kendaraan">Reset</a>{% endif %}
+      </form>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Pemilik</th><th>Nomor Polisi</th><th>Kendaraan</th><th>Tahun</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for item in kendaraan %}
+              <tr>
+                <td><span class="id-tag">#{{ item.id_kendaraan }}</span></td>
+                <td class="strong">{{ item.nama_pemilik }}</td>
+                <td><span class="plate">{{ item.nomor_polisi }}</span></td>
+                <td>{{ item.merek }} {{ item.jenis }}</td>
+                <td>{{ item.tahun }}</td>
+                <td><form method="post" action="{{ url_for('hapus_kendaraan', id_kendaraan=item.id_kendaraan) }}" onsubmit="return confirm('Hapus kendaraan ini? Kendaraan dengan riwayat servis harus dihapus riwayatnya terlebih dahulu.')"><button class="text-button danger" type="submit">Hapus</button></form></td>
+              </tr>
+            {% else %}
+              <tr><td class="empty" colspan="6">Belum ada data kendaraan yang cocok.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="riwayat">
+      <div class="section-heading">
+        <div><p class="eyebrow">CATATAN PERAWATAN</p><h2>Riwayat Servis</h2></div>
+        <a class="button button-primary" href="#form-servis">+ Riwayat Servis</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nomor Polisi</th><th>Tanggal</th><th>Jenis Servis</th><th>Bengkel</th><th>Biaya</th><th>Aksi</th></tr></thead>
+          <tbody>
+            {% for item in servis %}
+              <tr>
+                <td><span class="id-tag">#{{ item.id_servis }}</span></td>
+                <td><span class="plate">{{ item.nomor_polisi }}</span></td>
+                <td>{{ item.tanggal_servis }}</td>
+                <td><span class="service-tag">{{ item.jenis_servis }}</span><small class="description">{{ item.deskripsi }}</small></td>
+                <td>{{ item.nama_bengkel }}</td>
+                <td class="strong">Rp{{ "{:,.0f}".format(item.biaya|float).replace(",", ".") }}</td>
+                <td><form method="post" action="{{ url_for('hapus_servis', id_servis=item.id_servis) }}" onsubmit="return confirm('Hapus riwayat servis ini?')"><button class="text-button danger" type="submit">Hapus</button></form></td>
+              </tr>
+            {% else %}
+              <tr><td class="empty" colspan="7">Belum ada riwayat servis.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="forms-grid" id="tambah">
+      <article class="panel form-panel" id="form-kendaraan">
+        <div class="section-heading"><div><p class="eyebrow">DATA MASTER</p><h2>Tambah Kendaraan</h2></div></div>
+        <form class="data-form" method="post" action="{{ url_for('tambah_kendaraan') }}">
+          <label>Nama pemilik<input name="nama_pemilik" required maxlength="100" placeholder="Contoh: Andi Pratama"></label>
+          <label>Nomor polisi<input name="nomor_polisi" required maxlength="20" placeholder="Contoh: BE 1234 ABC"></label>
+          <div class="two-fields">
+            <label>Merek<input name="merek" required maxlength="40" placeholder="Honda"></label>
+            <label>Jenis<input name="jenis" required maxlength="40" placeholder="Beat"></label>
+          </div>
+          <label>Tahun kendaraan<input name="tahun" type="number" min="1900" max="2030" required placeholder="2022"></label>
+          <button class="button button-primary full-button" type="submit">Simpan Kendaraan</button>
+        </form>
+      </article>
+
+      <article class="panel form-panel" id="form-servis">
+        <div class="section-heading"><div><p class="eyebrow">CATATAN PERAWATAN</p><h2>Tambah Riwayat Servis</h2></div></div>
+        <form class="data-form" method="post" action="{{ url_for('tambah_servis') }}">
+          <label>Nomor polisi<input name="nomor_polisi" required maxlength="20" placeholder="Harus sudah terdaftar"></label>
+          <div class="two-fields">
+            <label>Tanggal servis<input name="tanggal_servis" type="date" required></label>
+            <label>Jenis servis<input name="jenis_servis" required maxlength="50" placeholder="Servis rutin"></label>
+          </div>
+          <label>Deskripsi<input name="deskripsi" required maxlength="200" placeholder="Contoh: Ganti oli mesin"></label>
+          <div class="two-fields">
+            <label>Biaya (Rp)<input name="biaya" type="number" min="0" step="1" required placeholder="85000"></label>
+            <label>Nama bengkel<input name="nama_bengkel" required maxlength="100" placeholder="Bengkel Jaya"></label>
+          </div>
+          <button class="button button-primary full-button" type="submit">Simpan Riwayat Servis</button>
+        </form>
+      </article>
+    </section>
+    <footer>ServisKu <span>•</span> Data disimpan lokal menggunakan CSV</footer>
+  </main>
+</body>
+</html>
