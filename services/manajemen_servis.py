@@ -46,35 +46,10 @@ class ManajemenServis:
         """
         # Data contoh kendaraan
         data_kendaraan = [
-            {'id_kendaraan': '1', 'nama_pemilik': 'Andi Pratama',
-             'nomor_polisi': 'BE 1234 ABC', 'merek': 'Honda',
-             'jenis': 'Beat', 'tahun': '2020'},
-            {'id_kendaraan': '2', 'nama_pemilik': 'Budi Santoso',
-             'nomor_polisi': 'BE 2345 DEF', 'merek': 'Yamaha',
-             'jenis': 'NMAX', 'tahun': '2021'},
-            {'id_kendaraan': '3', 'nama_pemilik': 'Citra Dewi',
-             'nomor_polisi': 'BE 3456 GHI', 'merek': 'Honda',
-             'jenis': 'Vario', 'tahun': '2019'},
         ]
 
         # Data contoh riwayat servis
         data_servis = [
-            {'id_servis': '1', 'nomor_polisi': 'BE 1234 ABC',
-             'tanggal_servis': '2026-01-15', 'jenis_servis': 'Servis Rutin',
-             'deskripsi': 'Ganti oli dan filter udara',
-             'biaya': '85000', 'nama_bengkel': 'Bengkel Jaya Motor'},
-            {'id_servis': '2', 'nomor_polisi': 'BE 2345 DEF',
-             'tanggal_servis': '2026-02-20', 'jenis_servis': 'Perbaikan',
-             'deskripsi': 'Ganti kampas rem depan dan belakang',
-             'biaya': '150000', 'nama_bengkel': 'Bengkel Maju Jaya'},
-            {'id_servis': '3', 'nomor_polisi': 'BE 1234 ABC',
-             'tanggal_servis': '2026-03-10', 'jenis_servis': 'Servis Besar',
-             'deskripsi': 'Tune up mesin dan ganti busi',
-             'biaya': '250000', 'nama_bengkel': 'Bengkel Jaya Motor'},
-            {'id_servis': '4', 'nomor_polisi': 'BE 3456 GHI',
-             'tanggal_servis': '2026-04-05', 'jenis_servis': 'Servis Rutin',
-             'deskripsi': 'Ganti oli mesin',
-             'biaya': '75000', 'nama_bengkel': 'Bengkel Sentosa'},
         ]
 
         inisialisasi_csv(self.path_kendaraan, Kendaraan.FIELDNAMES,

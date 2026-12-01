@@ -193,6 +193,17 @@ class TestHapusData(unittest.TestCase):
         """Siapkan direktori data terpisah untuk setiap pengujian."""
         self.temp_dir = tempfile.TemporaryDirectory()
         self.manajer = ManajemenServis(self.temp_dir.name)
+        tulis_csv(self.manajer.path_kendaraan, [{
+            'id_kendaraan': '1', 'nama_pemilik': 'Andi Pratama',
+            'nomor_polisi': 'BE 1234 ABC', 'merek': 'Honda',
+            'jenis': 'Beat', 'tahun': '2020'
+        }], Kendaraan.FIELDNAMES)
+        tulis_csv(self.manajer.path_servis, [{
+            'id_servis': '1', 'nomor_polisi': 'BE 1234 ABC',
+            'tanggal_servis': '2026-01-15', 'jenis_servis': 'Servis Rutin',
+            'deskripsi': 'Ganti oli', 'biaya': '85000',
+            'nama_bengkel': 'Bengkel Tes'
+        }], Servis.FIELDNAMES)
 
     def tearDown(self):
         """Hapus direktori sementara setelah pengujian."""
@@ -246,6 +257,25 @@ class TestWebUI(unittest.TestCase):
         self.app = create_app(self.temp_dir.name)
         self.app.config['TESTING'] = True
         self.client = self.app.test_client()
+        manajer = self.app.extensions['servisku_manajer']
+        tulis_csv(manajer.path_kendaraan, [
+            {
+                'id_kendaraan': '1', 'nama_pemilik': 'Andi Pratama',
+                'nomor_polisi': 'BE 1234 ABC', 'merek': 'Honda',
+                'jenis': 'Beat', 'tahun': '2020'
+            },
+            {
+                'id_kendaraan': '2', 'nama_pemilik': 'Budi Santoso',
+                'nomor_polisi': 'BE 2345 DEF', 'merek': 'Yamaha',
+                'jenis': 'NMAX', 'tahun': '2021'
+            }
+        ], Kendaraan.FIELDNAMES)
+        tulis_csv(manajer.path_servis, [{
+            'id_servis': '1', 'nomor_polisi': 'BE 1234 ABC',
+            'tanggal_servis': '2026-01-15', 'jenis_servis': 'Servis Rutin',
+            'deskripsi': 'Ganti oli', 'biaya': '85000',
+            'nama_bengkel': 'Bengkel Tes'
+        }], Servis.FIELDNAMES)
 
     def tearDown(self):
         """Bersihkan direktori data sementara."""
