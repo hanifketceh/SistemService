@@ -30,14 +30,16 @@ h1, h2, p { margin-top: 0; }
 h1 { margin-bottom: 12px; font: 800 clamp(30px, 4vw, 42px)/1.15 'Avenir Next', Avenir, 'Segoe UI', sans-serif; letter-spacing: -1.7px; }
 h1 span { color: #a9e3da; }
 .hero-copy { max-width: 500px; margin: 0; color: #d3e6e5; line-height: 1.65; }
-.hero-badge { z-index: 1; display: grid; place-items: center; width: 112px; height: 112px; margin-right: 4%; border: 1px solid #ffffff40; border-radius: 30px; background: #ffffff16; font-size: 48px; transform: rotate(7deg); }
+.hero-badge { z-index: 1; display: grid; place-items: center; width: 112px; height: 112px; margin-right: 4%; overflow: hidden; border: 1px solid #ffffff40; border-radius: 30px; background: #ffffff16; transform: rotate(7deg); }
+.hero-badge svg { width: 76px; height: 76px; fill: none; stroke: #c3eee8; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
 .alerts { display: grid; gap: 8px; margin: 0 0 18px; }
 .alert { margin: 0; padding: 12px 16px; border-radius: 10px; font-size: 14px; }
 .alert.success { color: #126648; background: #e3f5ec; }
 .alert.error { color: #913e3e; background: #ffeded; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
 .stat-card { display: flex; align-items: center; gap: 15px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
-.stat-icon { display: grid; place-items: center; width: 45px; height: 45px; border-radius: 13px; background: var(--mint); font-size: 21px; }
+.stat-icon { display: grid; place-items: center; flex: 0 0 45px; width: 45px; height: 45px; border-radius: 13px; background: var(--mint); color: var(--teal); }
+.stat-icon svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .stat-card p { margin: 0 0 5px; color: var(--muted); font-size: 12px; }
 .stat-card strong { font: 700 21px 'Avenir Next', Avenir, 'Segoe UI', sans-serif; }
 .panel { margin-bottom: 22px; padding: 25px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); scroll-margin-top: 20px; }
@@ -88,7 +90,8 @@ footer span { padding: 0 6px; color: var(--teal); }
   .topbar { height: auto; min-height: 65px; padding: 14px 5%; }
   nav { gap: 14px; font-size: 12px; }
   .hero { min-height: 230px; padding: 30px; }
-  .hero-badge { width: 78px; height: 78px; margin-right: 0; border-radius: 22px; font-size: 36px; }
+  .hero-badge { width: 78px; height: 78px; margin-right: 0; border-radius: 22px; }
+  .hero-badge svg { width: 58px; height: 58px; }
   .stats { gap: 9px; }
   .stat-card { align-items: flex-start; flex-direction: column; gap: 9px; padding: 14px; }
   .stat-card strong { font-size: 17px; }
@@ -101,7 +104,8 @@ footer span { padding: 0 6px; color: var(--teal); }
   .brand { font-size: 17px; }
   .brand-mark { width: 30px; height: 30px; }
   .hero { padding: 25px 22px; }
-  .hero-badge { position: absolute; right: 18px; bottom: 17px; width: 55px; height: 55px; border-radius: 16px; font-size: 25px; }
+  .hero-badge { position: absolute; right: 18px; bottom: 17px; width: 55px; height: 55px; border-radius: 16px; }
+  .hero-badge svg { width: 42px; height: 42px; }
   .hero-copy { max-width: 330px; font-size: 13px; }
   .panel { padding: 18px 14px; }
   .toolbar { align-items: stretch; flex-wrap: wrap; }

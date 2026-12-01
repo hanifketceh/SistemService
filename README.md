@@ -55,7 +55,7 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-Buka http://127.0.0.1:5000 di browser.
+Buka http://127.0.0.1:5001 di browser.
 
 ## Menjalankan dari VS Code
 
