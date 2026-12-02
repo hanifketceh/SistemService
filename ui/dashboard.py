@@ -10,7 +10,7 @@ import secrets
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
-from services.manajemen_servis import ManajemenServis
+from services.manajemen_servis import ManajemenServis, hitung_total_biaya
 
 
 def create_app(dir_data=None):
@@ -35,7 +35,7 @@ def create_app(dir_data=None):
             semua_kendaraan = manajer.daftar_kendaraan(urutkan=urutkan)
             kendaraan = manajer.daftar_kendaraan(kata_kunci, urutkan)
             servis = manajer.daftar_servis()
-            total_biaya = sum(float(item.biaya) for item in servis)
+            total_biaya = hitung_total_biaya(*servis)
         except (OSError, ValueError, KeyError) as error:
             flash(f'Data tidak dapat dibaca: {error}', 'error')
             semua_kendaraan, kendaraan, servis, total_biaya = [], [], [], 0

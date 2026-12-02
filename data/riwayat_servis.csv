@@ -1,6 +1,2 @@
 id_servis,nomor_polisi,tanggal_servis,jenis_servis,deskripsi,biaya,nama_bengkel
-1,TEST 0001 XX,2026-01-15,Servis Rutin,Ganti oli dan filter udara,85000,Bengkel Contoh 1
-2,TEST 0002 XX,2026-02-20,Perbaikan,Ganti kampas rem depan dan belakang,150000,Bengkel Contoh 2
-3,TEST 0001 XX,2026-03-10,Servis Besar,Tune up mesin dan ganti busi,250000,Bengkel Contoh 1
-4,TEST 0003 XX,2026-04-05,Servis Rutin,Ganti oli mesin,75000,Bengkel Contoh 3
-5,TEST 0004 XX,2026-06-18,Servis Rutin,Tune up mesin,900000,Bengkel Contoh 4
+1,H 4 NIF,2026-11-30,SERVIS CVT,KIRIAN,150000,UMA GARAGE

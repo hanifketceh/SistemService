@@ -20,7 +20,10 @@ from models.kendaraan import Kendaraan
 from models.servis import Servis
 from utils.validasi import validasi_tidak_kosong, validasi_tahun, validasi_biaya
 from utils.storage import baca_csv, tulis_csv
-from services.manajemen_servis import ManajemenServis
+from services.manajemen_servis import (
+    ManajemenServis, cari_linear, urutkan_kendaraan,
+    hitung_total_biaya, ringkas_servis
+)
 from ui.dashboard import create_app
 
 
@@ -347,6 +350,95 @@ class TestWebUI(unittest.TestCase):
             'nama_bengkel': 'Bengkel Tes'
         }, follow_redirects=True)
         self.assertIn(b'Tanggal servis harus berformat YYYY-MM-DD.', response.data)
+
+
+# ============================================================
+# TEST PENGOLAHAN DATA, PENCARIAN & PENGURUTAN (tanpa UI)
+# ============================================================
+
+class TestPencarianPengurutanAgregat(unittest.TestCase):
+    """Menguji fungsi cari/urut/agregat murni, terpisah dari Flask."""
+
+    def setUp(self):
+        self.data = [
+            Kendaraan('1', 'Budi', 'BE 2 B', 'Yamaha', 'NMAX', '2021'),
+            Kendaraan('2', 'andi', 'BE 1 A', 'Honda', 'Beat', '2019'),
+            Kendaraan('3', 'Citra', 'BE 3 C', 'Honda', 'Vario', '2023'),
+        ]
+        self.servis = [
+            Servis('1', 'BE 1 A', '2026-01-01', 'Rutin', 'Oli', '85000', 'X'),
+            Servis('2', 'BE 1 A', '2026-02-01', 'CVT', 'Kirian', '150000', 'X'),
+            Servis('3', 'BE 2 B', '2026-03-01', 'Rutin', 'Oli', '90000', 'Y'),
+        ]
+
+    def test_cari_linear_beda_kolom_dan_huruf(self):
+        """Pencarian tidak peka huruf besar/kecil dan lintas kolom."""
+        self.assertEqual([k.id_kendaraan for k in cari_linear(self.data, 'HONDA')],
+                         ['2', '3'])
+        self.assertEqual([k.id_kendaraan for k in cari_linear(self.data, 'be 3')],
+                         ['3'])
+        self.assertEqual([k.id_kendaraan for k in cari_linear(self.data, '2021')],
+                         ['1'])
+
+    def test_cari_linear_kosong_dan_tidak_ketemu(self):
+        """Kata kunci kosong = semua data; tak cocok = list kosong."""
+        self.assertEqual(len(cari_linear(self.data, '   ')), 3)
+        self.assertEqual(cari_linear(self.data, 'zzz'), [])
+
+    def test_urutkan_nama_tahun_merek(self):
+        """Urutan nama (case-insensitive), tahun naik/turun, dan merek."""
+        self.assertEqual([k.nama_pemilik for k in urutkan_kendaraan(self.data, 'nama')],
+                         ['andi', 'Budi', 'Citra'])
+        self.assertEqual([k.tahun for k in urutkan_kendaraan(self.data, 'tahun')],
+                         ['2019', '2021', '2023'])
+        self.assertEqual([k.tahun for k in urutkan_kendaraan(self.data, 'tahun_desc')],
+                         ['2023', '2021', '2019'])
+        self.assertEqual(urutkan_kendaraan(self.data, 'merek')[0].merek, 'Honda')
+
+    def test_urutkan_pilihan_tidak_valid(self):
+        """Pilihan urutan yang tidak dikenal memicu ValueError."""
+        with self.assertRaises(ValueError):
+            urutkan_kendaraan(self.data, 'warna')
+
+    def test_hitung_total_biaya_args(self):
+        """*args: total dari sejumlah objek Servis, 0 bila kosong."""
+        self.assertEqual(hitung_total_biaya(*self.servis), 325000.0)
+        self.assertEqual(hitung_total_biaya(self.servis[0]), 85000.0)
+        self.assertEqual(hitung_total_biaya(), 0)
+
+    def test_ringkas_servis_kwargs(self):
+        """**kwargs: filter opsional nomor_polisi, jenis_servis, min_biaya."""
+        self.assertEqual(ringkas_servis(self.servis),
+                         {'jumlah': 3, 'total': 325000.0})
+        self.assertEqual(ringkas_servis(self.servis, nomor_polisi='be 1 a'),
+                         {'jumlah': 2, 'total': 235000.0})
+        self.assertEqual(
+            ringkas_servis(self.servis, jenis_servis='rutin', min_biaya=88000),
+            {'jumlah': 1, 'total': 90000.0})
+
+
+class TestDataRusak(unittest.TestCase):
+    """CSV rusak/hilang harus ditangani tanpa membuat aplikasi crash."""
+
+    def test_baca_csv_biner_rusak_memicu_valueerror(self):
+        """File berisi byte tidak valid -> ValueError yang jelas."""
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'rusak.csv')
+            with open(path, 'wb') as f:
+                f.write(b'\xff\xfe\x00\x81\x82')
+            with self.assertRaises(ValueError):
+                baca_csv(path)
+
+    def test_dashboard_tidak_crash_saat_csv_rusak(self):
+        """Dashboard tetap 200 dan menampilkan pesan error."""
+        with tempfile.TemporaryDirectory() as d:
+            app = create_app(d)
+            manajer = app.extensions['servisku_manajer']
+            with open(manajer.path_kendaraan, 'wb') as f:
+                f.write(b'\xff\xfe\x00\x81\x82')
+            resp = app.test_client().get('/')
+            self.assertEqual(resp.status_code, 200)
+            self.assertIn(b'Data tidak dapat dibaca', resp.data)
 
 
 if __name__ == "__main__":
