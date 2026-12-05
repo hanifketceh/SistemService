@@ -14,11 +14,89 @@ from models.kendaraan import Kendaraan
 from models.servis import Servis
 
 # Import utilitas
-from utils.algoritma import linear_search, merge_sort
+from utils.algoritma import merge_sort
 from utils.storage import (
     baca_csv, tambah_ke_csv, tulis_csv, inisialisasi_csv
 )
 from utils.validasi import validasi_tidak_kosong, validasi_tahun, validasi_biaya
+
+
+# Kunci pengurutan yang tersedia: nama pilihan -> fungsi kunci (lambda).
+KUNCI_URUT = {
+    'nama': lambda kendaraan: kendaraan.nama_pemilik.casefold(),
+    'tahun': lambda kendaraan: int(kendaraan.tahun),
+    'tahun_desc': lambda kendaraan: int(kendaraan.tahun),
+    'merek': lambda kendaraan: kendaraan.merek.casefold(),
+}
+
+
+def cari_linear(daftar, kata_kunci):
+    """
+    Pencarian linear (linear search) pada daftar kendaraan.
+    Setiap objek diperiksa satu per satu dari awal sampai akhir; objek
+    dipertahankan bila kata kunci muncul di salah satu kolomnya
+    (ID, nama pemilik, nomor polisi, merek, jenis, atau tahun).
+    Kompleksitas O(n). Kata kunci kosong mengembalikan seluruh data.
+    """
+    kunci = kata_kunci.strip().casefold()
+    if not kunci:
+        return list(daftar)
+    hasil = []
+    for kendaraan in daftar:
+        kolom = (kendaraan.id_kendaraan, kendaraan.nama_pemilik,
+                 kendaraan.nomor_polisi, kendaraan.merek,
+                 kendaraan.jenis, kendaraan.tahun)
+        if any(kunci in nilai.casefold() for nilai in kolom):
+            hasil.append(kendaraan)
+    return hasil
+
+
+def urutkan_kendaraan(daftar, urutkan='nama'):
+    """
+    Mengurutkan kendaraan memakai merge sort (O(n log n), stabil)
+    dengan lambda dari KUNCI_URUT sebagai key function.
+
+    Raises:
+        ValueError: jika pilihan urutan tidak dikenal.
+    """
+    if urutkan not in KUNCI_URUT:
+        raise ValueError("Pilihan pengurutan tidak valid.")
+    return merge_sort(daftar, key=KUNCI_URUT[urutkan],
+                      reverse=(urutkan == 'tahun_desc'))
+
+
+def hitung_total_biaya(*daftar_servis):
+    """
+    Menjumlahkan biaya dari sejumlah objek Servis (agregat dengan *args).
+
+    Contoh: hitung_total_biaya(servis1, servis2) atau
+            hitung_total_biaya(*semua_servis)
+    """
+    return sum(map(lambda servis: float(servis.biaya), daftar_servis))
+
+
+def ringkas_servis(daftar_servis, **filter_opsi):
+    """
+    Menyaring riwayat servis memakai **kwargs lalu menghitung agregatnya.
+
+    Opsi filter (semuanya opsional):
+        nomor_polisi  - hanya servis kendaraan tersebut
+        jenis_servis  - hanya jenis servis tersebut
+        min_biaya     - hanya servis dengan biaya >= nilai ini
+    Returns:
+        dict berisi 'jumlah' transaksi dan 'total' biaya.
+    """
+    hasil = list(daftar_servis)
+    if 'nomor_polisi' in filter_opsi:
+        plat = filter_opsi['nomor_polisi'].casefold()
+        hasil = [x for x in hasil if x.nomor_polisi.casefold() == plat]
+    if 'jenis_servis' in filter_opsi:
+        jenis = filter_opsi['jenis_servis'].casefold()
+        hasil = [x for x in hasil if x.jenis_servis.casefold() == jenis]
+    if 'min_biaya' in filter_opsi:
+        batas = float(filter_opsi['min_biaya'])
+        hasil = list(filter(lambda x: float(x.biaya) >= batas, hasil))
+    return {'jumlah': len(hasil), 'total': hitung_total_biaya(*hasil)}
 
 
 class ManajemenServis:
@@ -79,30 +157,8 @@ class ManajemenServis:
 
     def daftar_kendaraan(self, kata_kunci='', urutkan='nama'):
         """Mengembalikan kendaraan yang cocok dengan pencarian dan urutan."""
-        daftar = self._muat_kendaraan()
-        kunci = kata_kunci.strip().casefold()
-        if kunci:
-            daftar = linear_search(
-                daftar,
-                lambda kendaraan: any(
-                    kunci in nilai.casefold()
-                    for nilai in kendaraan.to_dict().values()
-                )
-            )
-
-        kunci_urut = {
-            'nama': lambda kendaraan: kendaraan.nama_pemilik.casefold(),
-            'tahun': lambda kendaraan: int(kendaraan.tahun),
-            'tahun_desc': lambda kendaraan: int(kendaraan.tahun),
-            'merek': lambda kendaraan: kendaraan.merek.casefold(),
-        }
-        if urutkan not in kunci_urut:
-            raise ValueError("Pilihan pengurutan tidak valid.")
-        return merge_sort(
-            daftar,
-            key=kunci_urut[urutkan],
-            reverse=(urutkan == 'tahun_desc')
-        )
+        hasil = cari_linear(self._muat_kendaraan(), kata_kunci)
+        return urutkan_kendaraan(hasil, urutkan)
 
     def daftar_servis(self):
         """Mengembalikan seluruh riwayat servis."""
@@ -168,19 +224,8 @@ class ManajemenServis:
         tambah_ke_csv(self.path_servis, servis.to_dict(), Servis.FIELDNAMES)
         return servis
 
-    def hitung_total(self, *args):
-        """
-        Menjumlahkan sejumlah nilai biaya.
-        Menggunakan *args sehingga jumlah nilai yang diterima fleksibel.
-        """
-        return sum(map(lambda nilai: float(nilai), args))
-
-    def total_biaya_servis(self):
-        """Menghitung total biaya dari seluruh riwayat servis."""
-        return self.hitung_total(*[s.biaya for s in self._muat_servis()])
-
     # ========================================================
-    # PENGHAPUSAN DATA
+    # HAPUS DATA
     # ========================================================
 
     def hapus_kendaraan_id(self, id_kendaraan):

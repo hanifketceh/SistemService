@@ -10,7 +10,7 @@ import secrets
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 
-from services.manajemen_servis import ManajemenServis
+from services.manajemen_servis import ManajemenServis, hitung_total_biaya
 
 
 class AplikasiServisKu:
@@ -47,7 +47,7 @@ class AplikasiServisKu:
             semua_kendaraan = self.manajer.daftar_kendaraan(urutkan=urutkan)
             kendaraan = self.manajer.daftar_kendaraan(kata_kunci, urutkan)
             servis = self.manajer.daftar_servis()
-            total_biaya = self.manajer.total_biaya_servis()
+            total_biaya = hitung_total_biaya(*servis)
         except (OSError, ValueError, KeyError) as error:
             flash(f'Data tidak dapat dibaca: {error}', 'error')
             semua_kendaraan, kendaraan, servis, total_biaya = [], [], [], 0

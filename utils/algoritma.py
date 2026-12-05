@@ -1,27 +1,8 @@
 """
 utils/algoritma.py
 
-Algoritma pencarian dan pengurutan yang ditulis sendiri:
-linear search untuk pencarian dan merge sort untuk pengurutan.
+Algoritma pengurutan merge sort yang ditulis sendiri.
 """
-
-
-def linear_search(data, cocok):
-    """
-    Memeriksa data satu per satu dari awal sampai akhir.
-
-    Parameter:
-        data  - list yang akan diperiksa
-        cocok - fungsi yang mengembalikan True jika item sesuai
-
-    Returns:
-        list berisi semua item yang sesuai. Kompleksitas O(n).
-    """
-    hasil = []
-    for item in data:
-        if cocok(item):
-            hasil.append(item)
-    return hasil
 
 
 def merge_sort(data, key=lambda item: item, reverse=False):
