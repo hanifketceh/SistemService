@@ -6,6 +6,8 @@ Menggunakan raise untuk memberikan pesan error yang jelas.
 Menggunakan **kwargs untuk validasi field yang fleksibel.
 """
 
+import math
+
 
 def validasi_tidak_kosong(**kwargs):
     """
@@ -54,6 +56,9 @@ def validasi_biaya(biaya):
     try:
         biaya_float = float(biaya)
     except ValueError:
+        raise ValueError("Biaya harus berupa angka!")
+
+    if not math.isfinite(biaya_float):
         raise ValueError("Biaya harus berupa angka!")
 
     if biaya_float < 0:

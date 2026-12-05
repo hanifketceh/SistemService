@@ -29,6 +29,7 @@ ServisKu/
 │       └── style.css              # Gaya tampilan
 ├── utils/
 │   ├── storage.py                 # Baca/tulis file CSV
+│   ├── algoritma.py               # Linear search dan merge sort
 │   └── validasi.py                # Validasi input
 ├── data/
 │   ├── kendaraan.csv              # Data kendaraan
@@ -41,7 +42,7 @@ ServisKu/
 
 - Melihat dan menambahkan data kendaraan serta riwayat servis.
 - Mencari kendaraan berdasarkan ID, nama pemilik, nomor polisi, merek, jenis, atau tahun.
-- Mengurutkan data kendaraan berdasarkan nama, tahun, atau merek.
+- Mengurutkan data kendaraan berdasarkan nama, tahun, atau merek menggunakan merge sort (pencarian menggunakan linear search).
 - Menghitung total biaya servis.
 - Menghapus kendaraan atau riwayat servis dari tabel. Kendaraan dengan riwayat servis terkait tidak dapat dihapus sampai riwayatnya dibersihkan.
 - Data disimpan ke `data/kendaraan.csv` dan `data/riwayat_servis.csv`, sehingga tetap tersedia setelah aplikasi ditutup.

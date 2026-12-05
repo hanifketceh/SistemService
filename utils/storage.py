@@ -10,18 +10,23 @@ import csv
 import os
 
 
-def baca_csv(filepath):
+def baca_csv(filepath, fieldnames=None):
     """
     Membaca file CSV dan mengembalikan list of dictionary.
     Setiap baris CSV menjadi satu dictionary.
     Menggunakan try-except untuk menangani file yang belum ada.
+    Jika fieldnames diberikan, nama kolom dan kelengkapan baris diperiksa.
     """
     data = []
     try:
         # Menggunakan with open() agar file otomatis ditutup
         with open(filepath, 'r', newline='', encoding='utf-8') as file:
             reader = csv.DictReader(file)
+            if fieldnames and reader.fieldnames not in (None, list(fieldnames)):
+                raise ValueError(f"Nama kolom file CSV tidak sesuai: {filepath}")
             for row in reader:
+                if fieldnames and (None in row or None in row.values()):
+                    raise ValueError(f"Ada baris CSV yang tidak lengkap: {filepath}")
                 data.append(dict(row))
     except FileNotFoundError:
         # Jika file belum ada, kembalikan list kosong
@@ -63,10 +68,8 @@ def tambah_ke_csv(filepath, row_dict, fieldnames):
 
 def inisialisasi_csv(filepath, fieldnames, data_awal):
     """
-    Mengisi file CSV dengan data awal HANYA jika file masih kosong.
-    Fungsi ini memastikan data contoh tidak menimpa data pengguna.
+    Membuat file CSV HANYA jika file belum ada atau benar-benar kosong.
+    File yang sudah berisi (termasuk yang rusak) tidak pernah ditimpa.
     """
-    data_existing = baca_csv(filepath)
-    # Hanya tulis data awal jika belum ada data
-    if len(data_existing) == 0:
+    if not os.path.exists(filepath) or os.path.getsize(filepath) == 0:
         tulis_csv(filepath, data_awal, fieldnames)
